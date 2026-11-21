@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Resources
 import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
@@ -11,6 +12,7 @@ import android.speech.RecognitionSupport
 import android.speech.RecognitionSupportCallback
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -25,12 +27,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.cairn.emergency.BuildConfig
 import com.cairn.emergency.R
-import java.util.Locale
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 internal enum class SpeechMode { PreferDevice, DeviceOnly, System }
@@ -48,6 +50,8 @@ internal class SpeechInput(private val context: Context, private val onTranscrip
         Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
 
     fun start(languageTag: String, mode: SpeechMode) {
+        val deviceLocales = Resources.getSystem().configuration.locales
+        val requested = speechLanguageTag(languageTag, (0 until deviceLocales.size()).map { deviceLocales[it].toLanguageTag() })
         val local = mode != SpeechMode.System && supportsDeviceRecognition()
         if (!local && mode == SpeechMode.DeviceOnly) {
             status = R.string.voice_sos_local_unavailable
@@ -56,6 +60,13 @@ internal class SpeechInput(private val context: Context, private val onTranscrip
         if (!local && !SpeechRecognizer.isRecognitionAvailable(context)) {
             status = R.string.voice_unavailable
             return
+        }
+        fun languageUnavailable() {
+            if (local && mode == SpeechMode.PreferDevice && SpeechRecognizer.isRecognitionAvailable(context)) {
+                start(languageTag, SpeechMode.System)
+            } else {
+                cancel(if (local) R.string.voice_device_language_unavailable else R.string.voice_language_unavailable)
+            }
         }
         cancel()
         active = true
@@ -69,21 +80,41 @@ internal class SpeechInput(private val context: Context, private val onTranscrip
             recognizer = current
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, requested)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             }
+            var detectedLanguage: String? = null
+            var readyForSpeech = false
             current.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) {
-                    if (recognizer === current) status = if (local) R.string.voice_listening else R.string.voice_network_notice
+                    if (recognizer === current) {
+                        readyForSpeech = true
+                        status = if (local) R.string.voice_listening else R.string.voice_network_notice
+                    }
+                }
+                override fun onLanguageDetection(results: Bundle) {
+                    if (Build.VERSION.SDK_INT >= 34 && recognizer === current &&
+                        results.getInt(SpeechRecognizer.LANGUAGE_DETECTION_CONFIDENCE_LEVEL) ==
+                        SpeechRecognizer.LANGUAGE_DETECTION_CONFIDENCE_LEVEL_HIGHLY_CONFIDENT
+                    ) {
+                        detectedLanguage = results.getString(SpeechRecognizer.DETECTED_LANGUAGE)
+                    }
                 }
                 override fun onResults(results: Bundle?) {
                     if (recognizer !== current) return
+                    if (reportsDifferentSpeechLanguage(requested, detectedLanguage)) {
+                        if (BuildConfig.DEBUG) Log.d("CairnVoice", "Detected a language different from $requested")
+                        cancel(R.string.voice_language_mismatch)
+                        return
+                    }
                     val transcript = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim()
                     cancel(if (transcript.isNullOrEmpty()) R.string.voice_no_match else R.string.voice_review)
                     if (!transcript.isNullOrEmpty()) onTranscript(transcript)
                 }
                 override fun onError(error: Int) {
-                    if (recognizer === current) cancel(errorMessage(error))
+                    if (recognizer !== current) return
+                    if (!readyForSpeech && isLanguageError(error)) languageUnavailable()
+                    else cancel(errorMessage(error))
                 }
                 override fun onBeginningOfSpeech() = Unit
                 override fun onRmsChanged(rmsdB: Float) = Unit
@@ -104,39 +135,42 @@ internal class SpeechInput(private val context: Context, private val onTranscrip
                         val online = support.onlineLanguages
                         val known = installed + support.supportedOnDeviceLanguages + support.pendingOnDeviceLanguages + online
                         val available = if (local) installed else installed + online
-                        val language = Locale.forLanguageTag(languageTag).language
-                        val matching = available.firstOrNull { it.equals(languageTag, ignoreCase = true) }
-                            ?: available.firstOrNull { Locale.forLanguageTag(it).language == language }
+                        val matching = supportedSpeechTag(requested, available)
                         when {
-                            matching != null -> begin(current, intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, matching))
-                            known.isEmpty() -> begin(current, intent)
-                            else -> cancel(R.string.voice_language_unavailable)
+                            matching != null -> begin(current, intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, matching), local)
+                            known.isEmpty() -> begin(current, intent, local)
+                            else -> languageUnavailable()
                         }
                     }
                     override fun onError(error: Int) {
                         if (recognizer !== current) return
-                        if (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) {
-                            cancel(R.string.voice_language_unavailable)
-                        } else {
-                            begin(current, intent)
-                        }
+                        if (isLanguageError(error)) languageUnavailable()
+                        else begin(current, intent, local)
                     }
                 })
             } else {
-                begin(current, intent)
+                begin(current, intent, local)
             }
         } catch (_: RuntimeException) {
             cancel(R.string.voice_unavailable)
         }
     }
 
-    private fun begin(current: SpeechRecognizer, intent: Intent) {
+    private fun begin(current: SpeechRecognizer, intent: Intent, local: Boolean) {
         try {
+            if (Build.VERSION.SDK_INT >= 34) intent.putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_DETECTION, true)
+            if (BuildConfig.DEBUG) {
+                val tag = intent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE)
+                Log.d("CairnVoice", "Starting dictation language=$tag service=${if (local) "device" else "phone"}")
+            }
             current.startListening(intent)
         } catch (_: RuntimeException) {
             cancel(R.string.voice_unavailable)
         }
     }
+
+    private fun isLanguageError(error: Int) = error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED ||
+        error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE
 
     private fun errorMessage(error: Int) = when (error) {
         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> R.string.voice_denied

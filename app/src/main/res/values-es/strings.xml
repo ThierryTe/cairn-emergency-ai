@@ -303,4 +303,9 @@
     <string name="voice_sos_confirm_sms_detail">Confirma que revisaste el mensaje y cualquier ubicación añadida. Elige un destinatario y envíalo desde Mensajes.</string>
     <string name="voice_sos_confirm_copy">¿Copiar esta tarjeta de rescate?</string>
     <string name="voice_sos_confirm_copy_detail">Confirma que revisaste la información, incluida cualquier ubicación. La tarjeta se copiará al portapapeles del teléfono.</string>
+    <string name="voice_device_language_unavailable">El servicio de dictado sin conexión no tiene un modelo disponible para este idioma. Puedes escribir.</string>
+    <string name="voice_language_mismatch">El servicio de voz detectó otro idioma. Vuelve a intentarlo o escribe el texto.</string>
+    <string name="voice_sos_dictation_language">Idioma del dictado: %1$s</string>
+    <string name="voice_sos_use_device">Usar el dictado en el dispositivo</string>
+    <string name="voice_sos_select_language">Idioma del dictado</string>
 </resources>

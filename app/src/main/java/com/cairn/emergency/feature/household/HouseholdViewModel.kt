@@ -9,6 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.cairn.emergency.R
 import com.cairn.emergency.ui.settings.CairnLanguage
+import com.cairn.emergency.ai.AiRemoteConfig
 import com.cairn.emergency.ai.AiRouter
 import com.cairn.emergency.ai.Engine
 import com.cairn.emergency.data.CairnDatabase
@@ -97,8 +98,9 @@ internal class HouseholdViewModel(application: Application) : AndroidViewModel(a
                     return@launch
                 }
 
+                val promptAsset = AiRemoteConfig.policy.value.householdPromptAsset
                 val instructions = withContext(Dispatchers.IO) {
-                    getApplication<Application>().assets.open("prompts/household-v1.txt").bufferedReader().use { it.readText() }
+                    getApplication<Application>().assets.open(promptAsset).bufferedReader().use { it.readText() }
                 }
                 val prompt = "$instructions\nWrite all text fields in ${language.promptName}.\nHousehold description: ${JSONObject.quote(description)}"
                 var draft = generateDraft(router, prompt, description)

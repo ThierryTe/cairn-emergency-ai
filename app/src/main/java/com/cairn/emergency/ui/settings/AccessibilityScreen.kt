@@ -9,20 +9,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -97,27 +91,14 @@ internal fun AccessibilityScreen(
         }
     }
     if (showLanguages) {
-        AlertDialog(
-            onDismissRequest = { showLanguages = false },
-            title = { Text(stringResource(R.string.settings_language)) },
-            text = {
-                Column(Modifier.selectableGroup()) {
-                    CairnLanguage.entries.forEach { option ->
-                        Row(
-                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                .selectable(selected = option == language, role = Role.RadioButton) {
-                                    showLanguages = false
-                                    onLanguage(option)
-                                },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(stringResource(option.nativeName), Modifier.weight(1f), color = JourneyNavy)
-                            RadioButton(selected = option == language, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = teal))
-                        }
-                    }
-                }
+        CairnLanguagePicker(
+            title = stringResource(R.string.settings_language),
+            selected = language,
+            onDismiss = { showLanguages = false },
+            onLanguage = {
+                showLanguages = false
+                onLanguage(it)
             },
-            confirmButton = { TextButton(onClick = { showLanguages = false }) { Text(stringResource(R.string.kit_close)) } },
         )
     }
 }

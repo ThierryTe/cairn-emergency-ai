@@ -13,7 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.lifecycle.ViewModelProvider
 import android.view.HapticFeedbackConstants
-import com.cairn.emergency.ai.installFirebaseAppCheck
 import com.cairn.emergency.feature.assistant.AssistantScreen
 import com.cairn.emergency.feature.assistant.AssistantViewModel
 import com.cairn.emergency.feature.household.HouseholdScreen
@@ -30,7 +29,6 @@ import com.cairn.emergency.ui.settings.AccessibilityViewModel
 import com.cairn.emergency.ui.settings.CairnLocales
 import com.cairn.emergency.ui.sos.EmergencySosScreen
 import com.cairn.emergency.ui.theme.CairnTheme
-import com.google.firebase.FirebaseApp
 
 class MainActivity : ComponentActivity() {
     private val navigation = mutableStateOf(listOf(CairnDestination.Home))
@@ -57,7 +55,6 @@ class MainActivity : ComponentActivity() {
             }
         CairnLocales.migrateLegacySelection(this)
         val language = CairnLocales.current(this)
-        FirebaseApp.initializeApp(this)?.let(::installFirebaseAppCheck)
         setContent {
             val stack = navigation.value
             val destination = stack.last()

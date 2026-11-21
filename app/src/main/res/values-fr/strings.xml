@@ -303,4 +303,9 @@
     <string name="voice_sos_confirm_sms_detail">Confirmez avoir vérifié le message et la position éventuellement ajoutée. Choisissez un destinataire et envoyez le message dans Messages.</string>
     <string name="voice_sos_confirm_copy">Copier cette fiche de secours ?</string>
     <string name="voice_sos_confirm_copy_detail">Confirmez avoir vérifié les informations, y compris la position éventuellement ajoutée. La fiche sera copiée dans le presse-papiers.</string>
+    <string name="voice_device_language_unavailable">Le service de dictée hors ligne ne dispose pas de modèle pour cette langue. Vous pouvez toujours écrire.</string>
+    <string name="voice_language_mismatch">Le service vocal a détecté une autre langue. Réessayez ou saisissez votre texte.</string>
+    <string name="voice_sos_dictation_language">Langue de dictée : %1$s</string>
+    <string name="voice_sos_use_device">Utiliser la dictée hors ligne</string>
+    <string name="voice_sos_select_language">Langue de dictée</string>
 </resources>

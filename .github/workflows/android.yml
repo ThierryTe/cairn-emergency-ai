@@ -1,0 +1,30 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - name: Install the Android SDK platform
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.1.0"'
+      - name: Copy the build-only Firebase fixture
+        run: cp google-services.json.example app/google-services.json
+      - name: Build and run unit tests
+        run: ./gradlew --no-daemon --console=plain :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest

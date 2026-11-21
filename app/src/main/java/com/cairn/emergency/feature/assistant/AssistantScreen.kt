@@ -31,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import com.cairn.emergency.R
+import com.cairn.emergency.ai.AiRemoteConfig
 import com.cairn.emergency.ai.Engine
 import com.cairn.emergency.ui.components.JourneyNavy
 import com.cairn.emergency.ui.components.JourneyScaffold
@@ -80,6 +82,14 @@ internal fun AssistantScreen(
     var question by rememberSaveable { mutableStateOf("") }
     var cloudEnabled by rememberSaveable { mutableStateOf(false) }
     var cloudDialog by rememberSaveable { mutableStateOf(false) }
+    val aiSettings by AiRemoteConfig.policy.collectAsState()
+    val cloudAvailable = aiSettings.assistantCloudEnabled
+    LaunchedEffect(cloudAvailable) {
+        if (!cloudAvailable) {
+            cloudEnabled = false
+            cloudDialog = false
+        }
+    }
     val (speech, dictate) = rememberSpeechInput(lifecycle, language.tag) { question = it.take(MaxQuestionLength) }
     val voice = rememberReadAloud(lifecycle, language.tag, readAloud && model.turns.isNotEmpty())
     val list = rememberLazyListState()
@@ -92,7 +102,7 @@ internal fun AssistantScreen(
         if (canSend) {
             voice?.stop()
             speech.cancel()
-            model.ask(question, context, simplified, cloudEnabled)
+            model.ask(question, context, simplified, cloudEnabled && cloudAvailable)
             question = ""
         }
     }
@@ -135,8 +145,10 @@ internal fun AssistantScreen(
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 7.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 EngineBadge(latest?.engine, Modifier.weight(1f))
-                TextButton(onClick = { if (cloudEnabled) cloudEnabled = false else cloudDialog = true }) {
-                    Text(stringResource(if (cloudEnabled) R.string.assistant_cloud_on else R.string.assistant_cloud_option))
+                if (cloudAvailable) {
+                    TextButton(onClick = { if (cloudEnabled) cloudEnabled = false else cloudDialog = true }) {
+                        Text(stringResource(if (cloudEnabled) R.string.assistant_cloud_on else R.string.assistant_cloud_option))
+                    }
                 }
             }
             if (model.ranking) SosStatus(R.string.assistant_ranking)
@@ -150,7 +162,7 @@ internal fun AssistantScreen(
             }
         }
     }
-    if (cloudDialog) {
+    if (cloudAvailable && cloudDialog) {
         AlertDialog(
             onDismissRequest = { cloudDialog = false },
             title = { Text(stringResource(R.string.assistant_cloud_option)) },

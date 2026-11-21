@@ -1,6 +1,7 @@
 package com.cairn.emergency.feature.assistant
 
 import android.content.res.AssetManager
+import com.cairn.emergency.ai.AiRemoteConfig
 import com.cairn.emergency.ai.AiRouter
 import com.cairn.emergency.ai.Engine
 import kotlinx.coroutines.Dispatchers
@@ -13,13 +14,16 @@ internal suspend fun rankPublishedGuidance(
     passages: List<String>,
     assets: AssetManager,
 ): Pair<List<Int>, Engine>? {
+    val settings = AiRemoteConfig.policy.value
     val instructions = withContext(Dispatchers.IO) {
-        assets.open("prompts/assistant-v1.txt").bufferedReader().use { it.readText() }
+        assets.open(settings.assistantPromptAsset).bufferedReader().use { it.readText() }
     }
     val prompt = buildString {
         appendLine(instructions)
         appendLine("Question: ${JSONObject.quote(question)}")
         passages.forEachIndexed { index, passage -> appendLine("${index + 1}. $passage") }
     }
-    return AiRouter.generateValidated(prompt, plan.preferCloud) { plan.validateOrder(it, passages.size) }
+    return AiRouter.generateValidated(prompt, plan.preferCloud, settings) {
+        plan.validateOrder(it, passages.size)
+    }
 }

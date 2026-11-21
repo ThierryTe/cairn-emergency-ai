@@ -5,7 +5,6 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.cairn.emergency.ai.Engine
-import com.cairn.emergency.ai.installFirebaseAppCheck
 import com.cairn.emergency.feature.assistant.planAssistant
 import com.cairn.emergency.feature.assistant.rankPublishedGuidance
 import com.cairn.emergency.ui.sos.EmergencyGuide
@@ -27,8 +26,7 @@ class LiveAssistantEvalTest {
         val expectedEngine = Engine.valueOf(checkNotNull(mode))
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val target = instrumentation.targetContext
-        val firebase = checkNotNull(FirebaseApp.initializeApp(target)) { "Configure Firebase for the app before running live evaluation." }
-        installFirebaseAppCheck(firebase)
+        checkNotNull(FirebaseApp.initializeApp(target)) { "Configure Firebase for the app before running live evaluation." }
         val cases = instrumentation.context.assets.open("assistant-cases.json").bufferedReader().use { JSONArray(it.readText()) }
         val report = runBlocking {
             val failures = mutableListOf<String>()

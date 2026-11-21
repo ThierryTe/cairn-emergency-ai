@@ -306,4 +306,9 @@
     <string name="voice_sos_confirm_sms_detail">Confirm you reviewed the message and any location you added. Choose a recipient and send it in Messages.</string>
     <string name="voice_sos_confirm_copy">Copy this Rescue Card?</string>
     <string name="voice_sos_confirm_copy_detail">Confirm you checked the information, including any location. The card will be copied to your phone’s clipboard.</string>
+    <string name="voice_device_language_unavailable">The offline speech service has no available model for this language. You can still type.</string>
+    <string name="voice_language_mismatch">The speech service detected a different language. Try again or type.</string>
+    <string name="voice_sos_dictation_language">Dictation language: %1$s</string>
+    <string name="voice_sos_use_device">Use on-device dictation</string>
+    <string name="voice_sos_select_language">Dictation language</string>
 </resources>

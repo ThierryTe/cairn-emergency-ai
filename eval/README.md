@@ -41,8 +41,11 @@ The instrumented test uses the production Android prompt asset and Firebase SDK 
 | Check | Result |
 | --- | --- |
 | Deterministic evaluation with scripted engine responses | 39/39 passed (100%). |
-| Kotlin unit tests for the kit, guide matcher, inference paths and simulator | 20/20 passed. |
+| Kotlin unit tests for the kit, guide matching, routing, Remote Config policy, simulator, Voice SOS and dictation language selection | 38/38 passed. |
 | Live on-device Gemini | 12 cases defined. No device run recorded. |
-| Live cloud Gemini | 3 cases defined. No device run recorded. |
+| Live cloud Gemini | One manual Redmi 12 request passed on November 21, 2026. The three-case instrumented suite remains pending. |
+| Assistant offline on Redmi 12 | The tester reported that the bundled guide and read-aloud worked in airplane mode on November 21, 2026. |
 
-The deterministic result measures the app's routing and published-guide checks. A connected-device run is required to measure model behavior and Firebase/App Check availability.
+In the manual run, Cairn obtained an App Check token, requested `gemini-3.5-flash-lite` and logged `Validated engine: CLOUD` about 7 seconds after the cloud attempt began.
+
+The deterministic result measures routing and grounding against scripted responses. Use the instrumented device runs for a suite-level live result.

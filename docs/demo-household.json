@@ -1,0 +1,12 @@
+{
+  "locale": "en",
+  "dictation": "Two adults, one infant, one dog, and an adult who needs to keep insulin cool.",
+  "counts": {
+    "adults": 2,
+    "children": 0,
+    "infants": 1,
+    "pets": 1
+  },
+  "medicalNeeds": "Insulin storage",
+  "voiceSosExample": "There is flooding in my house. We are three people and my mother cannot walk."
+}

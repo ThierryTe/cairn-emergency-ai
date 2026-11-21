@@ -18,6 +18,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -32,6 +33,7 @@ import com.cairn.emergency.ui.components.JourneyNavy
 import com.cairn.emergency.ui.home.CairnGlyph
 import com.cairn.emergency.ui.home.CairnIcon
 import com.cairn.emergency.ui.settings.CairnLanguage
+import com.cairn.emergency.ui.settings.CairnLanguagePicker
 import com.cairn.emergency.ui.voice.ReadAloud
 import com.cairn.emergency.ui.voice.SpeechMode
 import com.cairn.emergency.ui.voice.rememberSpeechInput
@@ -55,6 +57,8 @@ internal fun VoiceSos(
 ) {
     val context = LocalContext.current
     var transcript by remember { mutableStateOf("") }
+    var dictationLanguage by rememberSaveable(language) { mutableStateOf(language) }
+    var showDictationLanguages by remember { mutableStateOf(false) }
     var useSystemSpeech by remember { mutableStateOf(false) }
     var systemConsent by remember { mutableStateOf(false) }
     var startSystemSpeech by remember { mutableStateOf(false) }
@@ -64,7 +68,7 @@ internal fun VoiceSos(
     var draftRevision by remember { mutableIntStateOf(0) }
     var status by remember { mutableStateOf<Int?>(null) }
     val mode = if (useSystemSpeech) SpeechMode.System else SpeechMode.DeviceOnly
-    val (speech, toggleSpeech) = rememberSpeechInput(lifecycle, language.tag, mode) { transcript = it.take(MaxSosDescription) }
+    val (speech, toggleSpeech) = rememberSpeechInput(lifecycle, dictationLanguage.tag, mode) { transcript = it.take(MaxSosDescription) }
 
     LaunchedEffect(autoListen, startSystemSpeech) {
         if (autoListen || startSystemSpeech) {
@@ -151,14 +155,24 @@ internal fun VoiceSos(
             CairnGlyph(if (speech.active) CairnIcon.Stop else CairnIcon.Microphone, SosInk, Modifier.size(23.dp))
             Text(stringResource(if (speech.active) R.string.voice_stop else R.string.voice_sos_talk), Modifier.padding(start = 9.dp))
         }
-        SosStatus(speech.status)
-        if (!useSystemSpeech && !speech.active && speech.status in setOf(
-                R.string.voice_sos_local_unavailable, R.string.voice_language_unavailable, R.string.voice_unavailable,
-                R.string.voice_network_error,
-            )
+        TextButton(
+            onClick = { showDictationLanguages = true },
+            enabled = !speech.active,
+            modifier = Modifier.heightIn(min = 48.dp),
         ) {
-            TextButton(onClick = { systemConsent = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.voice_sos_system))
+            CairnGlyph(CairnIcon.Language, JourneyNavy, Modifier.size(17.dp))
+            Text(
+                stringResource(R.string.voice_sos_dictation_language, stringResource(dictationLanguage.nativeName)),
+                Modifier.padding(start = 7.dp),
+            )
+        }
+        SosStatus(speech.status)
+        if (!speech.active) {
+            TextButton(
+                onClick = { if (useSystemSpeech) useSystemSpeech = false else systemConsent = true },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(if (useSystemSpeech) R.string.voice_sos_use_device else R.string.voice_sos_system))
             }
         }
         if (useSystemSpeech) SosStatus(R.string.voice_sos_system_active)
@@ -186,6 +200,17 @@ internal fun VoiceSos(
             }
         }
         SosDisclaimer()
+    }
+    if (showDictationLanguages) {
+        CairnLanguagePicker(
+            title = stringResource(R.string.voice_sos_select_language),
+            selected = dictationLanguage,
+            onDismiss = { showDictationLanguages = false },
+            onLanguage = {
+                dictationLanguage = it
+                showDictationLanguages = false
+            },
+        )
     }
     if (systemConsent) {
         AlertDialog(

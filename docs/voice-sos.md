@@ -4,6 +4,8 @@ Start at **Emergency SOS → Talk to Cairn**. The microphone beside Emergency SO
 
 For an emergency description, review the incident, number of people present, urgent needs and short description. The fields contain only details extracted from the current text. Saved counts and needs from My Household are offered separately, since current attendance and needs can differ. GPS is requested automatically only if permission already exists. Use **Add device location** to request permission. **Use this location in the draft** attaches a fresh fix with coordinates, timestamp and accuracy when available. Fixes expire after two minutes.
 
+Voice SOS follows the app language by default. Tap the displayed dictation language to choose English, French or Spanish for the current SOS screen. A dictation language change keeps the editable draft. The app language still sets the interface and read-aloud voice. Cairn requests a regional speech locale from Android and accepts SOS commands in all three languages. When the offline service lacks that language, use the editable text field or explicitly select the phone’s speech service. Device voice packs control which languages are available offline.
+
 The Rescue Card and editable SMS use the same reviewed fields. Cairn reads the proposed action when an offline system voice is available and **Read Aloud** is enabled. Tap the confirmation button to open the system phone keypad or Messages. Enter the local number in the dialer or choose a recipient in Messages. Use a consenting test contact and stop before dialing or sending during acceptance testing.
 
 ## Xiaomi Redmi 12 acceptance
