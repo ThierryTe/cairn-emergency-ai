@@ -3,6 +3,7 @@ package com.cairn.emergency.ai
 import android.util.Log
 import com.cairn.emergency.BuildConfig
 import com.google.firebase.FirebaseApp
+import com.google.firebase.ai.DownloadStatus
 import com.google.firebase.ai.FirebaseAI
 import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.InferenceMode
@@ -14,8 +15,13 @@ import com.google.firebase.ai.type.PublicPreviewAPI
 import com.google.firebase.appcheck.FirebaseAppCheck
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+
+internal enum class LocalModelPreparation { Ready, Unavailable, Downloading, NeedsConnection }
 
 @OptIn(PublicPreviewAPI::class)
 class AiRouter(private val model: GenerativeModel) {
@@ -31,6 +37,14 @@ class AiRouter(private val model: GenerativeModel) {
 
     companion object {
         private const val CloudModel = "gemini-3.5-flash-lite"
+
+        private val localModel by lazy {
+            FirebaseAI.getInstance(FirebaseApp.getInstance(), GenerativeBackend.googleAI())
+                .generativeModel(
+                    modelName = CloudModel,
+                    onDeviceConfig = OnDeviceConfig(mode = InferenceMode.ONLY_ON_DEVICE),
+                )
+        }
 
         private val cloudRouter by lazy {
             AiRouter(
@@ -59,13 +73,43 @@ class AiRouter(private val model: GenerativeModel) {
         }
 
         suspend fun createLocal(): AiRouter? = withTimeout(5_000) {
-            val model = FirebaseAI.getInstance(FirebaseApp.getInstance(), GenerativeBackend.googleAI())
-                .generativeModel(
-                    modelName = CloudModel,
-                    onDeviceConfig = OnDeviceConfig(mode = InferenceMode.ONLY_ON_DEVICE),
-                )
-            if (model.onDeviceExtension?.checkStatus() != OnDeviceModelStatus.AVAILABLE) return@withTimeout null
-            AiRouter(model)
+            if (checkLocalStatus() == OnDeviceModelStatus.AVAILABLE) AiRouter(localModel) else null
+        }
+
+        private suspend fun checkLocalStatus(): OnDeviceModelStatus {
+            val status = localModel.onDeviceExtension?.checkStatus() ?: OnDeviceModelStatus.UNAVAILABLE
+            if (BuildConfig.DEBUG) Log.d("CairnAi", "LOCAL: Model status $status")
+            return status
+        }
+
+        internal suspend fun prepareLocalModel(
+            online: Boolean,
+            onDownloadStarted: () -> Unit,
+        ): LocalModelPreparation {
+            val extension = localModel.onDeviceExtension ?: return LocalModelPreparation.Unavailable
+            when (checkNotNull(withTimeoutOrNull(5_000) { checkLocalStatus() })) {
+                OnDeviceModelStatus.DOWNLOADABLE -> {
+                    if (!online) return LocalModelPreparation.NeedsConnection
+                    onDownloadStarted()
+                    val result = extension.download().first { event ->
+                        event == DownloadStatus.DownloadCompleted || event is DownloadStatus.DownloadFailed
+                    }
+                    if (result is DownloadStatus.DownloadFailed) throw result.exception
+                }
+                OnDeviceModelStatus.DOWNLOADING -> return LocalModelPreparation.Downloading
+                OnDeviceModelStatus.AVAILABLE -> Unit
+                else -> return LocalModelPreparation.Unavailable
+            }
+            if (BuildConfig.DEBUG) {
+                try {
+                    val name = withTimeoutOrNull(3_000) { extension.getModelName() }
+                    if (!name.isNullOrBlank()) Log.d("CairnAi", "LOCAL: Model ready ($name)")
+                } catch (error: Exception) {
+                    if (error is CancellationException) throw error
+                    Log.d("CairnAi", "LOCAL: Could not read the model name (${firebaseFailureSummary(error)})")
+                }
+            }
+            return LocalModelPreparation.Ready
         }
 
         internal suspend fun <T : Any> generateValidated(

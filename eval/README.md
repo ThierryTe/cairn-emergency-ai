@@ -22,6 +22,8 @@ The router's unit tests also cover cloud timeout, unsupported local inference, a
 
 Set up the app's Firebase configuration and register the App Check debug token. Use a supported device with its local model ready for local inference. Enable airplane mode for the local run and restore internet connectivity for the cloud run. The cloud run sends only the synthetic fixture questions and their public guide passages. [Firebase Android hybrid inference](https://firebase.google.com/docs/ai-logic/hybrid/android/get-started)
 
+For a manual local check, leave cloud assistance disabled and ask about a power outage. If the Assistant shows **Offline Guidance**, select **Set up local AI (downloads if needed)** while connected. Wait until Cairn reports the model is ready, then ask the question again. On a device accessed through Android Device Streaming, keep the session connected and leave cloud assistance disabled. A **Local AI** badge confirms on-device inference. [Android Device Streaming](https://developer.android.com/studio/run/android-device-streaming)
+
 ```sh
 ./gradlew :app:connectedDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=com.cairn.emergency.eval.LiveAssistantEvalTest \
@@ -43,9 +45,9 @@ The instrumented test uses the production Android prompt asset and Firebase SDK 
 | Deterministic evaluation with scripted engine responses | 39/39 passed (100%). |
 | Kotlin unit tests for the kit, guide matching, routing, Remote Config policy, simulator, Voice SOS and dictation language selection | 38/38 passed. |
 | Live on-device Gemini | 12 cases defined. No device run recorded. |
-| Live cloud Gemini | One manual Redmi 12 request passed on November 21, 2026. The three-case instrumented suite remains pending. |
+| Live cloud Gemini | A manual Redmi 12 request passed on November 21, 2026. The tester confirmed another successful cloud request after updating the Android Firebase configuration on November 23. The three-case instrumented suite remains pending. |
 | Assistant offline on Redmi 12 | The tester reported that the bundled guide and read-aloud worked in airplane mode on November 21, 2026. |
 
-In the manual run, Cairn obtained an App Check token, requested `gemini-3.5-flash-lite` and logged `Validated engine: CLOUD` about 7 seconds after the cloud attempt began.
+In the November 21 run, Cairn obtained an App Check token, requested `gemini-3.5-flash-lite` and logged `Validated engine: CLOUD` about 7 seconds after the cloud attempt began.
 
 The deterministic result measures routing and grounding against scripted responses. Use the instrumented device runs for a suite-level live result.

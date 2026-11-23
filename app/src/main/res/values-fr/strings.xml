@@ -59,6 +59,7 @@
     <string name="voice_review">Relisez et corrigez la transcription avant de continuer.</string>
     <string name="voice_denied">L’accès au microphone est désactivé. Vous pouvez toujours saisir du texte.</string>
     <string name="voice_unavailable">La dictée est indisponible. Vous pouvez toujours saisir du texte.</string>
+    <string name="voice_phone_unavailable">Le service de dictée du téléphone n’a pas pu démarrer. Utilisez le micro du clavier s’il est disponible, ou saisissez votre texte.</string>
     <string name="voice_language_unavailable">La dictée est indisponible dans cette langue. Vous pouvez toujours saisir du texte.</string>
     <string name="voice_no_match">Aucune parole reconnue. Réessayez ou saisissez du texte.</string>
     <string name="voice_network_error">Le service vocal n’a pas pu se connecter. Vous pouvez toujours saisir du texte.</string>
@@ -236,6 +237,13 @@
     <string name="assistant_allow_cloud">Autoriser pour cette session</string>
     <string name="assistant_cloud_consent">L’IA cloud peut recevoir la question envoyée et les extraits pertinents du guide par Internet. Évitez de saisir des informations personnelles ou médicales. Vous pouvez la désactiver à tout moment.</string>
     <string name="assistant_local">IA locale</string>
+    <string name="assistant_local_prepare">Préparer l’IA locale (téléchargement si nécessaire)</string>
+    <string name="assistant_local_checking">Vérification de la disponibilité de Gemini Nano…</string>
+    <string name="assistant_local_downloading">Android télécharge Gemini Nano. Laissez l’appareil connecté à Internet.</string>
+    <string name="assistant_local_ready">Gemini Nano est prêt. Renvoyez votre question.</string>
+    <string name="assistant_local_unavailable">Gemini Nano est actuellement indisponible sur cet appareil. Vous pouvez utiliser les consignes hors ligne.</string>
+    <string name="assistant_local_connect">Connectez-vous à Internet pour télécharger Gemini Nano, puis réessayez.</string>
+    <string name="assistant_local_setup_failed">La préparation de Gemini Nano n’a pas abouti. Réessayez avec une connexion Internet.</string>
     <string name="assistant_cloud">IA cloud</string>
     <string name="assistant_ranking">Sélection des consignes pertinentes…</string>
     <string name="assistant_no_guide">Les guides hors ligne ne couvrent pas cette question. Si quelqu’un est en danger immédiat, appelez les secours.</string>
@@ -294,7 +302,7 @@
     <string name="voice_sos_location_attached">Position de l’appareil ajoutée au brouillon : %1$s</string>
     <string name="voice_sos_local_unavailable">La dictée sur cet appareil est indisponible. Vous pouvez toujours écrire.</string>
     <string name="voice_sos_system">Utiliser le service vocal du téléphone</string>
-    <string name="voice_sos_system_detail">Le service vocal du téléphone peut traiter l’audio par Internet. Vous pouvez écrire si vous préférez.</string>
+    <string name="voice_sos_system_detail">Le service vocal du téléphone peut traiter l’audio par Internet. Le réglage Cloud de l’Assistant est indépendant. Vous pouvez aussi écrire.</string>
     <string name="voice_sos_system_allow">Autoriser ce service vocal</string>
     <string name="voice_sos_system_active">Le service vocal du téléphone peut utiliser Internet.</string>
     <string name="voice_sos_confirm_dial">Ouvrir le clavier pour appeler les secours ?</string>

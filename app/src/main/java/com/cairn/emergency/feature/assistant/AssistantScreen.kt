@@ -152,6 +152,15 @@ internal fun AssistantScreen(
                 }
             }
             if (model.ranking) SosStatus(R.string.assistant_ranking)
+            val showingGuideFallback = latest?.match?.topic != null && latest.engine == null && !model.ranking
+            if (showingGuideFallback || model.preparingLocalModel) {
+                SosStatus(model.localModelMessage)
+                if (!model.preparingLocalModel) {
+                    TextButton(onClick = model::prepareLocalModel) {
+                        Text(stringResource(R.string.assistant_local_prepare))
+                    }
+                }
+            }
             if (model.turns.isEmpty()) {
                 Text(stringResource(R.string.assistant_intro), Modifier.padding(12.dp), color = JourneyNavy)
             }

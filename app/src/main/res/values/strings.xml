@@ -62,6 +62,7 @@
     <string name="voice_review">Review and edit the transcription before continuing.</string>
     <string name="voice_denied">Microphone access is off. You can still type.</string>
     <string name="voice_unavailable">Dictation is unavailable. You can still type.</string>
+    <string name="voice_phone_unavailable">The phone’s dictation service could not start. Use the keyboard microphone if available, or type.</string>
     <string name="voice_language_unavailable">Dictation is unavailable in this language. You can still type.</string>
     <string name="voice_no_match">No speech was recognized. Try again or type.</string>
     <string name="voice_network_error">The speech service could not connect. You can still type.</string>
@@ -239,6 +240,13 @@
     <string name="assistant_allow_cloud">Allow for this session</string>
     <string name="assistant_cloud_consent">Cloud AI can receive the question you send and relevant guide passages over the internet. Leave personal and medical details out of your question. You can turn it off at any time.</string>
     <string name="assistant_local">Local AI</string>
+    <string name="assistant_local_prepare">Set up local AI (downloads if needed)</string>
+    <string name="assistant_local_checking">Checking Gemini Nano availability…</string>
+    <string name="assistant_local_downloading">Android is downloading Gemini Nano. Keep the device connected to the internet.</string>
+    <string name="assistant_local_ready">Gemini Nano is ready. Send your question again.</string>
+    <string name="assistant_local_unavailable">Gemini Nano is currently unavailable on this device. You can use the offline guides.</string>
+    <string name="assistant_local_connect">Connect to the internet to download Gemini Nano, then try again.</string>
+    <string name="assistant_local_setup_failed">Couldn’t finish preparing Gemini Nano. Try again while connected to the internet.</string>
     <string name="assistant_cloud">Cloud AI</string>
     <string name="assistant_ranking">Checking relevant guidance…</string>
     <string name="assistant_no_guide">I couldn’t find guidance for that question in the offline guides. If anyone is in immediate danger, call emergency services.</string>
@@ -297,7 +305,7 @@
     <string name="voice_sos_location_attached">Device location added to the draft: %1$s</string>
     <string name="voice_sos_local_unavailable">On-device dictation is unavailable. You can still type.</string>
     <string name="voice_sos_system">Use the phone’s speech service</string>
-    <string name="voice_sos_system_detail">Your phone’s speech service may process audio over the internet. You can type instead.</string>
+    <string name="voice_sos_system_detail">Your phone’s speech service may process audio over the internet. The Assistant’s cloud setting is separate. You can type instead.</string>
     <string name="voice_sos_system_allow">Allow this speech service</string>
     <string name="voice_sos_system_active">The phone’s speech service may use the internet.</string>
     <string name="voice_sos_confirm_dial">Open the emergency dialer now?</string>

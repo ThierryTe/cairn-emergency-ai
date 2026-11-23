@@ -5,16 +5,22 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.cairn.emergency.BuildConfig
+import com.cairn.emergency.R
+import com.cairn.emergency.ai.AiRouter
 import com.cairn.emergency.ai.Engine
+import com.cairn.emergency.ai.LocalModelPreparation
+import com.cairn.emergency.ai.firebaseFailureSummary
 import com.cairn.emergency.ui.sos.EmergencyGuide
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 internal data class AssistantTurn(
     val id: Long,
@@ -30,6 +36,39 @@ internal class AssistantViewModel(application: Application) : AndroidViewModel(a
         private set
     var ranking by mutableStateOf(false)
         private set
+    var preparingLocalModel by mutableStateOf(false)
+        private set
+    @get:StringRes
+    var localModelMessage by mutableStateOf<Int?>(null)
+        private set
+
+    fun prepareLocalModel() {
+        if (preparingLocalModel || ranking) return
+        preparingLocalModel = true
+        localModelMessage = R.string.assistant_local_checking
+        viewModelScope.launch {
+            try {
+                val result = withTimeoutOrNull(10 * 60_000L) {
+                    AiRouter.prepareLocalModel(isConnected(getApplication<Application>())) {
+                        localModelMessage = R.string.assistant_local_downloading
+                    }
+                }
+                localModelMessage = when (result) {
+                    LocalModelPreparation.Ready -> R.string.assistant_local_ready
+                    LocalModelPreparation.Unavailable -> R.string.assistant_local_unavailable
+                    LocalModelPreparation.Downloading -> R.string.assistant_local_downloading
+                    LocalModelPreparation.NeedsConnection -> R.string.assistant_local_connect
+                    null -> R.string.assistant_local_setup_failed
+                }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                if (BuildConfig.DEBUG) Log.d("CairnAi", "LOCAL: Setup failed (${firebaseFailureSummary(error)})")
+                localModelMessage = R.string.assistant_local_setup_failed
+            } finally {
+                preparingLocalModel = false
+            }
+        }
+    }
 
     fun ask(question: String, context: Context, simplified: Boolean, allowCloud: Boolean) {
         val submitted = question.trim()

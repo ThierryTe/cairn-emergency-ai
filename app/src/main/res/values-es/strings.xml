@@ -59,6 +59,7 @@
     <string name="voice_review">Revisa y edita la transcripción antes de continuar.</string>
     <string name="voice_denied">El acceso al micrófono está desactivado. Aún puedes escribir.</string>
     <string name="voice_unavailable">El dictado no está disponible. Aún puedes escribir.</string>
+    <string name="voice_phone_unavailable">No se pudo iniciar el servicio de dictado del teléfono. Usa el micrófono del teclado si está disponible o escribe.</string>
     <string name="voice_language_unavailable">El dictado no está disponible en este idioma. Aún puedes escribir.</string>
     <string name="voice_no_match">No se reconoció la voz. Inténtalo de nuevo o escribe.</string>
     <string name="voice_network_error">El servicio de voz no pudo conectarse. Aún puedes escribir.</string>
@@ -236,6 +237,13 @@
     <string name="assistant_allow_cloud">Permitir en esta sesión</string>
     <string name="assistant_cloud_consent">La IA en la nube puede recibir por Internet la pregunta enviada y los pasajes relevantes de la guía. Evita incluir datos personales o médicos. Puedes desactivarla en cualquier momento.</string>
     <string name="assistant_local">IA local</string>
+    <string name="assistant_local_prepare">Preparar la IA local (descarga si es necesaria)</string>
+    <string name="assistant_local_checking">Comprobando la disponibilidad de Gemini Nano…</string>
+    <string name="assistant_local_downloading">Android está descargando Gemini Nano. Mantén el dispositivo conectado a Internet.</string>
+    <string name="assistant_local_ready">Gemini Nano está listo. Vuelve a enviar tu pregunta.</string>
+    <string name="assistant_local_unavailable">Gemini Nano no está disponible actualmente en este dispositivo. Puedes consultar las guías sin conexión.</string>
+    <string name="assistant_local_connect">Conéctate a Internet para descargar Gemini Nano y vuelve a intentarlo.</string>
+    <string name="assistant_local_setup_failed">No se pudo preparar Gemini Nano. Vuelve a intentarlo con conexión a Internet.</string>
     <string name="assistant_cloud">IA en la nube</string>
     <string name="assistant_ranking">Seleccionando las indicaciones pertinentes…</string>
     <string name="assistant_no_guide">Las guías sin conexión no cubren esa pregunta. Si alguien corre peligro inmediato, llama a emergencias.</string>
@@ -294,7 +302,7 @@
     <string name="voice_sos_location_attached">Ubicación del dispositivo añadida al borrador: %1$s</string>
     <string name="voice_sos_local_unavailable">El dictado en el dispositivo no está disponible. Puedes escribir.</string>
     <string name="voice_sos_system">Usar el servicio de voz del teléfono</string>
-    <string name="voice_sos_system_detail">El servicio de voz del teléfono puede procesar el audio por Internet. Si prefieres, puedes escribir.</string>
+    <string name="voice_sos_system_detail">El servicio de voz del teléfono puede procesar el audio por Internet. El ajuste de IA en la nube del Asistente es independiente. También puedes escribir.</string>
     <string name="voice_sos_system_allow">Permitir este servicio de voz</string>
     <string name="voice_sos_system_active">El servicio de voz del teléfono puede usar Internet.</string>
     <string name="voice_sos_confirm_dial">¿Abrir el teclado para llamar a emergencias?</string>

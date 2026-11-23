@@ -168,11 +168,27 @@ internal fun VoiceSos(
         }
         SosStatus(speech.status)
         if (!speech.active) {
-            TextButton(
-                onClick = { if (useSystemSpeech) useSystemSpeech = false else systemConsent = true },
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) {
-                Text(stringResource(if (useSystemSpeech) R.string.voice_sos_use_device else R.string.voice_sos_system))
+            val offlineUnavailable = speech.status == R.string.voice_device_language_unavailable ||
+                speech.status == R.string.voice_sos_local_unavailable
+            if (!useSystemSpeech && offlineUnavailable) {
+                OutlinedButton(
+                    onClick = { systemConsent = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.voice_sos_system)) }
+            } else {
+                TextButton(
+                    onClick = {
+                        if (useSystemSpeech) {
+                            speech.cancel()
+                            useSystemSpeech = false
+                        } else {
+                            systemConsent = true
+                        }
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(if (useSystemSpeech) R.string.voice_sos_use_device else R.string.voice_sos_system))
+                }
             }
         }
         if (useSystemSpeech) SosStatus(R.string.voice_sos_system_active)

@@ -6,9 +6,13 @@ For an emergency description, review the incident, number of people present, urg
 
 Voice SOS follows the app language by default. Tap the displayed dictation language to choose English, French or Spanish for the current SOS screen. A dictation language change keeps the editable draft. The app language still sets the interface and read-aloud voice. Cairn requests a regional speech locale from Android and accepts SOS commands in all three languages. When the offline service lacks that language, use the editable text field or explicitly select the phone’s speech service. Device voice packs control which languages are available offline.
 
+If the offline recognizer has no model for the selected language, tap **Use the phone’s speech service** and confirm to try dictation in that language. If the built-in session cannot start, Cairn can open Android’s dictation screen. A returned transcript remains editable. If there is no compatible Android service, the keyboard microphone (when available) and typed input remain available. The phone’s service may need internet access. The Assistant’s cloud setting governs Gemini text requests and is separate from SOS dictation.
+
 The Rescue Card and editable SMS use the same reviewed fields. Cairn reads the proposed action when an offline system voice is available and **Read Aloud** is enabled. Tap the confirmation button to open the system phone keypad or Messages. Enter the local number in the dialer or choose a recipient in Messages. Use a consenting test contact and stop before dialing or sending during acceptance testing.
 
 ## Xiaomi Redmi 12 acceptance
+
+The tester confirmed English dictation in the initial test. After the fallback update, the tester confirmed French Voice SOS dictation with the phone's speech service, Spanish dictation, and the Voice SOS flow from dictation to opening the SMS draft in Android Messages after confirmation. The tester also confirmed that the Assistant read an offline guide aloud in airplane mode.
 
 1. Open **Emergency SOS → Talk to Cairn**. Say “Cairn, there is flooding in my house. We are three people and my mother cannot walk.”
 2. Verify that the transcription is editable. Tap **Review and continue**. Check that the card shows flooding, three people and the stated mobility need. Leave the physical location blank until a fix is available or you supply a location.
@@ -18,6 +22,8 @@ The Rescue Card and editable SMS use the same reviewed fields. Cairn reads the p
 6. Repeat in airplane mode. Also deny microphone and location permissions in separate runs. Verify the editable text and manually entered location alternatives.
 
 ## Airplane mode
+
+The tester reported that the Voice SOS airplane-mode check passed on the Redmi 12. Individual results, including which languages dictated offline, have yet to be recorded.
 
 | Capability | Expected behavior | Redmi 12 test |
 | --- | --- | --- |
