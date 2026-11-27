@@ -1,6 +1,6 @@
 # Cairn visual reference
 
-The current design is the team’s local mockup in `app/docs/Personalised 72-Hour Kit Journey.png`.
+The current design is the team’s local mockup in `demo-video/archive/app-docs/Personalised 72-Hour Kit Journey.png`.
 
 Use navy headers, a rounded light content area, teal progress, purple feature icons and the orange SOS action. Home shows a mountain wordmark, household readiness, four shortcuts and the Home, Assistant, Kit and More tabs. My Household shows members, pets, medical needs and accessibility, with a separate voice entry point. Its saved profile feeds the offline kit.
 

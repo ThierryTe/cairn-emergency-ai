@@ -1,11 +1,29 @@
 package com.cairn.emergency.feature.assistant
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GuideMatchingTest {
+    @Test fun routesPowerOutageQuestionsToCloudWhenAllowed() {
+        for (question in listOf(
+            "what should i do during outage?",
+            "What should I do during an outage?",
+            "Que faire pendant une panne électrique ?",
+            "Comment me préparer à une coupure électrique ?",
+        )) {
+            val plan = planAssistant(question, cloudAllowed = true, online = true)
+            assertEquals(question, GuideTopic.Power, plan.match.topic)
+            assertTrue(question, plan.preferCloud)
+        }
+        val urgent = planAssistant("Je sens une odeur de gaz pendant cette panne électrique", cloudAllowed = true, online = true)
+        assertTrue(urgent.match.urgent)
+        assertFalse(urgent.preferCloud)
+        assertNull(matchGuide("What should I do during an internet outage?").topic)
+    }
+
     @Test fun findsGuideAcrossLanguages() {
         assertEquals(GuideTopic.Flood, matchGuide("What should I do during a flood?").topic)
         assertEquals(GuideTopic.Earthquake, matchGuide("Que faire pendant un séisme ?").topic)

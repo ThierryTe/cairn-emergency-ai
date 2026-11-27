@@ -30,6 +30,14 @@ Use Android Studio with the Android 17 SDK platform (`platforms;android-37.0`), 
 
 Keep the real Firebase configuration, App Check debug tokens and signing keys out of Git. Review the credentials and earlier repository history before publishing.
 
+### Switch Firebase projects
+
+When a temporary hackathon project expires, register `com.cairn.emergency` in the replacement Firebase project and enable Firebase AI Logic with the Gemini Developer API. Replace `app/google-services.json` with the file for that Android app, then rebuild and install with the same application ID and signing key to retain the local profile, kit, and preferences.
+
+Register the debug token shown by the installed build for the Android app in the replacement project's App Check console. Enable App Check enforcement for Firebase AI Logic there. Publish Remote Config overrides in the replacement project if you need them. Cairn ships with defaults for all routing settings.
+
+To verify the switch, open **Cairn Assistant** while connected, choose **Cloud options → Allow for this session**, and ask **“What should I do during a power outage?”** A **Cloud AI** badge and the debug log `Validated engine: CLOUD` confirm the call. **Offline Guidance** means Cairn is showing the bundled guide. Keep debug tokens private when sharing logs. [Firebase AI Logic setup](https://firebase.google.com/docs/ai-logic/get-started) · [App Check debug provider](https://firebase.google.com/docs/app-check/android/debug-provider)
+
 ## How Firebase AI Logic is used
 
 The SDK call is `generateContent()` in [AiRouter.kt](app/src/main/java/com/cairn/emergency/ai/AiRouter.kt). [AssistantRanking.kt](app/src/main/java/com/cairn/emergency/feature/assistant/AssistantRanking.kt) passes the selected public guide passages and the user's question to the router. Cairn accepts only a complete permutation of the passage IDs and displays the shipped guide text. The household editor uses the local model to propose fields and asks the user to review them before saving. [HouseholdViewModel.kt](app/src/main/java/com/cairn/emergency/feature/household/HouseholdViewModel.kt)
@@ -68,5 +76,7 @@ OpenAI Codex assisted with implementation, tests, documentation and localization
 ## Roadmap
 
 Expand the reviewed guide library and device coverage. Photo requests, adaptive simulations and nearby Bluetooth SOS are future features.
+
+Explore offline QR sharing for a household emergency plan. Household members could exchange a meeting point and a short list of actions without a network or account, with a preview before sharing.
 
 Licensed under the [Apache License, Version 2.0](LICENSE).

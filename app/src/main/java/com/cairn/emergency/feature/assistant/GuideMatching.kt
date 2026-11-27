@@ -5,7 +5,12 @@ import java.util.Locale
 
 internal enum class GuideTopic(private vararg val keywords: String) {
     Flood("flood", "flooding", "floodwater", "inondation", "inondations", "crue", "inundación", "inundaciones"),
-    Power("power outage", "power cut", "power is out", "blackout", "coupure de courant", "panne de courant", "apagón", "corte de luz", "corte eléctrico"),
+    Power(
+        "power outage", "power cut", "power is out", "blackout",
+        "during outage", "during an outage", "during the outage",
+        "coupure de courant", "panne de courant", "panne électrique", "coupure électrique",
+        "apagón", "corte de luz", "corte eléctrico",
+    ),
     Fire("fire", "smoke", "incendie", "feu", "fumée", "incendio", "fuego", "humo"),
     Earthquake("earthquake", "tremor", "séisme", "tremblement de terre", "terremoto", "sismo"),
     InsulinStorage;

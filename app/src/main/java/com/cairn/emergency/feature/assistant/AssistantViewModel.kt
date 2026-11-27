@@ -76,7 +76,11 @@ internal class AssistantViewModel(application: Application) : AndroidViewModel(a
         val online = isConnected(context)
         val plan = planAssistant(submitted, allowCloud, online)
         if (BuildConfig.DEBUG) {
-            Log.d("CairnAi", "Assistant: cloudConsent=$allowCloud, validatedNetwork=$online, preferCloud=${plan.preferCloud}")
+            Log.d(
+                "CairnAi",
+                "Assistant: cloudConsent=$allowCloud, validatedNetwork=$online, preferCloud=${plan.preferCloud}, " +
+                    "topic=${plan.match.topic ?: "none"}, urgent=${plan.match.urgent}",
+            )
         }
         val turn = AssistantTurn(++nextTurn, submitted, plan.match)
         turns = turns.takeLast(7) + turn
